@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tuarie | The African Language Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- TUARIE v12 DESIGN SYSTEM --- */
+        :root {
+            /* Dark Mode - "Night by the Thingira Fire" */
+            --bg-deep: #1F1B18; 
+            --surface: #2D241E;
+            --brand-ochre: #D97706; 
+            --brand-red: #991B1B;   
+            --brand-green: #3F6212; 
+            
+            --brand-primary: var(--brand-ochre);
+            --brand-glow: rgba(217, 119, 6, 0.15);
+            
+            --text-main: #F5F5F4;
+            --text-muted: #A8A29E;
+            --border-color: rgba(255,255,255,0.08);
+            --card-shadow: 0 15px 40px rgba(0,0,0,0.5);
+            
+            /* CREATIVE PATTERN: "THE BEADED SKY" */
+            --pattern-color: rgba(255, 255, 255, 0.05);
+            --pattern: radial-gradient(var(--pattern-color) 1.5px, transparent 1.5px);
+            --bg-size: 24px 24px;
+        }
+
+        body.light-mode {
+            --bg-deep: #F8F5F2; 
+            --surface: #FFFFFF;
+            --brand-primary: #B45309; 
+            --text-main: #292524;
+            --text-muted: #78716C;
+            --border-color: rgba(0,0,0,0.08);
+            --card-shadow: 0 10px 30px rgba(180, 83, 9, 0.06);
+            --brand-glow: rgba(180, 83, 9, 0.08);
+            --pattern-color: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            transition: background-color 0.4s ease;
+            overflow-x: hidden;
+            background-image: 
+                var(--pattern),
+                radial-gradient(circle at 50% 0%, var(--brand-glow) 0%, transparent 70%);
+            background-size: var(--bg-size), 100% 100vh;
+            background-position: center top, top center;
+            background-attachment: scroll, fixed;
+        }
+
+        /* HEADER */
+        header {
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+            border-top: 6px solid transparent;
+            border-image: linear-gradient(to right, #000 20%, #B91C1C 20%, #B91C1C 40%, #15803D 40%, #15803D 60%, #FFFFFF 60%, #FFFFFF 80%, #000 80%) 1;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .brand { font-weight: 900; font-size: 1.6rem; letter-spacing: -1px; display: flex; align-items: center; gap: 8px; }
+        .brand span { color: var(--brand-primary); }
+        .brand-icon { 
+            width: 28px; height: 28px; 
+            background: radial-gradient(circle, var(--brand-primary) 40%, transparent 41%),
+                        conic-gradient(from 0deg, var(--brand-red), var(--brand-green), var(--brand-red));
+            border-radius: 50%;
+        }
+
+        .theme-btn {
+            background: rgba(0,0,0,0.2); border: 1px solid var(--border-color);
+            color: var(--text-main); padding: 8px 16px; border-radius: 20px;
+            cursor: pointer; font-size: 0.85rem; font-weight: 700; transition: all 0.2s;
+            display: flex; align-items: center; gap: 8px; letter-spacing: 0.5px;
+        }
+        .light-mode .theme-btn { background: rgba(0,0,0,0.05); }
+
+        /* HERO & NAV */
+        .hero-section { padding: 60px 20px 40px; text-align: center; }
+
+        .lang-tabs-wrapper {
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            -ms-overflow-style: none; scrollbar-width: none;
+        }
+        .lang-tabs-wrapper::-webkit-scrollbar { display: none; }
+
+        .lang-tabs {
+            display: inline-flex;
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 40px;
+            padding: 6px;
+            box-shadow: var(--card-shadow);
+            white-space: nowrap;
+        }
+
+        .lang-tab {
+            padding: 10px 25px; border-radius: 30px; font-size: 0.9rem; font-weight: 700;
+            cursor: pointer; transition: all 0.3s ease; color: var(--text-muted);
+            display: flex; align-items: center; gap: 6px;
+        }
+        .lang-tab.active { background: var(--brand-primary); color: #fff; }
+        .lang-tab.locked { opacity: 0.5; cursor: default; }
+
+        .nav-pills { display: flex; justify-content: center; gap: 15px; margin-top: 25px; }
+        .nav-pill {
+            padding: 12px 24px; border-radius: 14px; font-size: 0.95rem; font-weight: 800;
+            cursor: pointer; border: 1px solid var(--border-color); color: var(--text-muted);
+            background: var(--surface); letter-spacing: 0.5px;
+            transition: transform 0.2s, border-color 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .nav-pill:hover { transform: translateY(-2px); border-color: var(--brand-primary); }
+        .nav-pill.active { border-color: var(--brand-primary); color: var(--brand-primary); background: rgba(217, 119, 6, 0.08); }
+
+        /* CONTENT */
+        .content-container { max-width: 900px; margin: 0 auto; padding: 20px 20px 100px 20px;}
+
+        .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 20px; }
+        .module-card {
+            background: var(--surface); border: 1px solid var(--border-color);
+            border-radius: 20px; padding: 25px; cursor: pointer;
+            transition: all 0.3s; position: relative; overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .module-card:hover { transform: translateY(-5px); border-color: var(--brand-primary); box-shadow: 0 10px 30px var(--brand-glow); }
+        .module-icon { font-size: 2.5rem; display: block; margin-bottom: 15px; }
+        .module-title { font-weight: 800; font-size: 1.1rem; margin-bottom: 5px; display: block; color: var(--text-main);}
+        .module-desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px; display: block; line-height: 1.4;}
+        .progress-track { width: 100%; height: 6px; background: rgba(0,0,0,0.2); border-radius: 3px; }
+        .progress-fill { height: 100%; background: var(--brand-primary); border-radius: 3px; width: 0%; }
+
+        .stories-list { display: flex; flex-direction: column; gap: 20px; }
+        .story-card {
+            background: var(--surface); border: 1px solid var(--border-color);
+            border-radius: 20px; overflow: hidden; cursor: pointer;
+            transition: transform 0.3s; display: flex; flex-direction: column;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .story-card:hover { transform: scale(1.02); border-color: var(--brand-primary); box-shadow: 0 10px 30px var(--brand-glow); }
+        
+        .story-banner {
+            height: 110px; background: linear-gradient(135deg, #2c1a12, var(--brand-primary));
+            position: relative; display: flex; align-items: center; justify-content: center;
+        }
+        .story-banner::after { content: '📜'; font-size: 3rem; opacity: 0.4; filter: grayscale(1); }
+        
+        .story-content-prev { padding: 20px; }
+        .story-title { font-size: 1.3rem; font-weight: 800; margin: 0 0 5px 0; }
+        .story-desc { font-size: 0.95rem; color: var(--text-muted); margin: 0; }
+        .tag { 
+            display: inline-block; font-size: 0.7rem; text-transform: uppercase; font-weight: 700;
+            padding: 4px 8px; border-radius: 4px; margin-bottom: 10px; letter-spacing: 1px;
+        }
+        .tag-myth { background: rgba(217, 119, 6, 0.15); color: var(--brand-ochre); }
+        .tag-history { background: rgba(63, 98, 18, 0.15); color: #65a30d; }
+        .tag-article { background: rgba(185, 28, 28, 0.15); color: var(--brand-red); }
+
+        /* OVERLAYS */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-deep); z-index: 500; display: none;
+            flex-direction: column; animation: fadeIn 0.3s ease-out;
+            background-image: var(--pattern), radial-gradient(circle at 50% 0%, var(--brand-glow) 0%, transparent 70%);
+            background-size: var(--bg-size), 100% 100vh;
+            background-attachment: fixed;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+        .top-bar {
+            padding: 20px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border-color); background: var(--surface);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .close-btn {
+            background: none; border: 1px solid var(--border-color); color: var(--text-main);
+            width: 40px; height: 40px; border-radius: 50%; font-size: 1.5rem; cursor: pointer;
+        }
+
+        /* CARD */
+        .game-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .scene { width: 100%; max-width: 340px; height: 520px; perspective: 1000px; cursor: pointer; }
+        .card {
+            width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 30px; box-shadow: var(--card-shadow);
+        }
+        .card.flipped { transform: rotateY(180deg); }
+        .card-face {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 30px; box-sizing: border-box; background: var(--surface);
+            border: 1px solid var(--border-color); border-radius: 30px;
+            background-image: radial-gradient(var(--brand-primary) 0.5px, transparent 0.5px);
+            background-size: 20px 20px;
+        }
+        .card-back { transform: rotateY(180deg); border: 2px solid var(--brand-primary); align-items: flex-start; text-align: left;}
+
+        h1.word-hero { font-size: 3.5rem; margin: 0; color: var(--text-main); text-align: center; letter-spacing: -2px;}
+        .meaning { font-size: 1.8rem; font-weight: 800; color: var(--brand-primary); margin-bottom: 15px; line-height: 1.2;}
+        
+        .audio-btn {
+            margin-top: 25px; background: linear-gradient(135deg, var(--surface), #000); 
+            border: 1px solid var(--brand-primary); color: var(--brand-primary); padding: 14px 28px; border-radius: 50px;
+            font-size: 1rem; cursor: pointer; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+            display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: transform 0.1s;
+        }
+        .audio-btn:active { transform: scale(0.95); background: var(--brand-primary); color: white; }
+
+        .wisdom-box { 
+            background: rgba(0,0,0,0.2); padding: 20px; border-radius: 16px; 
+            border-left: 4px solid var(--brand-green); width: 100%; box-sizing: border-box; margin-top: auto;
+        }
+        .light-mode .wisdom-box { background: rgba(0,0,0,0.04); }
+
+        .controls { display: flex; gap: 15px; width: 100%; max-width: 340px; margin-top: 30px; }
+        .btn-game { flex: 1; padding: 18px; border-radius: 16px; border: none; font-weight: 800; cursor: pointer; font-size: 1rem;}
+        .btn-miss { background: var(--surface); border: 1px solid var(--border-color); color: var(--text-muted); }
+        .btn-hit { background: var(--brand-primary); color: #fff; box-shadow: 0 10px 25px var(--brand-glow); }
+
+        /* READER */
+        .reader-content { padding: 40px 20px 80px 20px; max-width: 700px; margin: 0 auto; overflow-y: auto; color: var(--text-main); line-height: 1.8; }
+        .story-header { font-size: 2.2rem; font-weight: 900; color: var(--brand-primary); margin-bottom: 30px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;}
+        .native-text { font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-bottom: 8px; }
+        .english-text { font-size: 1rem; color: var(--text-muted); font-style: italic; margin-bottom: 30px; border-left: 3px solid var(--brand-green); padding-left: 15px; }
+        .cultural-footnote {
+            background: rgba(217, 119, 6, 0.08); border-radius: 12px; padding: 25px;
+            margin-top: 40px; border: 1px dashed var(--brand-primary);
+        }
+        .footnote-title { font-weight: 800; color: var(--brand-primary); text-transform: uppercase; font-size: 0.8rem; margin-bottom: 10px; letter-spacing: 1px;}
+
+        .deep-dive-btn {
+            display: block; width: 100%; padding: 15px; margin-top: 40px;
+            background: var(--surface); border: 1px solid var(--brand-primary); color: var(--brand-primary);
+            font-weight: 700; text-transform: uppercase; letter-spacing: 1px; cursor: pointer;
+            border-radius: 10px; transition: all 0.3s;
+        }
+        .deep-dive-btn:hover { background: var(--brand-primary); color: white; }
+        
+        .deep-dive-content {
+            display: none; margin-top: 20px; padding: 25px;
+            background: rgba(0,0,0,0.1); border-radius: 10px; border-left: 4px solid var(--brand-red);
+        }
+        .deep-dive-content p { margin-bottom: 15px; font-size: 1rem; color: var(--text-main); line-height: 1.7;}
+        .deep-dive-content h4 { color: var(--brand-primary); margin: 20px 0 10px 0; font-size: 1.2rem; }
+    </style>
+</head>
+<body class="">
+
+    <header>
+        <div class="brand">
+            <div class="brand-icon"></div>
+            TUARIE<span>.</span>
+        </div>
+        <div class="header-actions">
+            <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">
+                <span id="themeEmoji">☀</span> <span id="themeText">Mũthenya</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="hero-section">
+        <h1 style="font-size:2.2rem; margin:0 0 5px 0; font-weight: 900;" id="heroTitle">Tuthome!</h1>
+        <p style="margin: 0 0 25px 0; color: var(--text-muted);" id="heroSub">Reconnect with your roots.</p>
+        
+        <div class="lang-tabs-wrapper">
+            <div class="lang-tabs">
+                <div class="lang-tab active" onclick="switchLanguage('kikuyu', this)">Gĩkũyũ</div>
+                <div class="lang-tab" onclick="switchLanguage('luo', this)">Dholuo</div>
+                <div class="lang-tab" onclick="switchLanguage('kiswahili', this)">Kiswahili</div>
+                <div class="lang-tab locked">Yoruba 🔒</div>
+                <div class="lang-tab locked">isiZulu 🔒</div>
+            </div>
+        </div>
+
+        <div class="nav-pills">
+            <div class="nav-pill active" id="pill-learn" onclick="switchView('learn')">Gĩthomo (Learn)</div>
+            <div class="nav-pill" id="pill-stories" onclick="switchView('stories')">Ng'ano & Articles</div>
+        </div>
+    </div>
+
+    <div class="content-container" id="mainContent">
+        <!-- Injected via JS -->
+    </div>
+
+    <!-- FLASHCARD OVERLAY -->
+    <div id="learningOverlay" class="overlay">
+        <div class="top-bar">
+            <button class="close-btn" onclick="closeOverlay('learningOverlay')">×</button>
+            <div style="font-weight:700; letter-spacing: 1px; color: var(--brand-primary);" id="topicLabel">TOPIC</div>
+        </div>
+        <div class="game-area">
+            <div class="scene" onclick="flipCard()">
+                <div class="card" id="gameCard">
+                    <div class="card-face card-front">
+                        <div style="font-size:0.75rem; text-transform:uppercase; color:var(--text-muted); margin-bottom:30px; letter-spacing: 2px;">Tap to reveal</div>
+                        <h1 class="word-hero" id="cardWord">...</h1>
+                        <div style="color:var(--brand-primary); font-family:monospace; font-size:1.4rem; margin-top:15px; opacity: 0.8;" id="cardPhon">...</div>
+                        
+                        <button class="audio-btn" onclick="event.stopPropagation(); speakCurrentWord()">
+                            <span>🔊</span> <span id="btnListen">Thikĩrĩria</span>
+                        </button>
+                    </div>
+                    <div class="card-face card-back">
+                        <div class="meaning" id="cardMean">...</div>
+                        <div class="wisdom-box">
+                            <div style="font-size:0.7rem; color:var(--brand-green); font-weight:900; margin-bottom:8px; text-transform: uppercase; letter-spacing: 1px;" id="lblInsight">Kĩrĩra (Insight)</div>
+                            <div style="font-size:1rem; line-height:1.6; color:var(--text-main);" id="cardContext">...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="controls">
+                <button class="btn-game btn-miss" id="btnRetry" onclick="nextCard(false)">Nindigania (Again)</button>
+                <button class="btn-game btn-hit" id="btnKnow" onclick="nextCard(true)">Ninjũĩ (I Know)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- READER OVERLAY -->
+    <div id="readerOverlay" class="overlay">
+        <div class="top-bar">
+            <button class="close-btn" onclick="closeOverlay('readerOverlay')">←</button>
+            <div style="font-weight:700; text-transform: uppercase;" id="lblArchive">Kĩrĩra (Archive)</div>
+        </div>
+        <div class="reader-content" id="readerText"></div>
+    </div>
+
+    <script>
+        // --- TUARIE DATA ENGINE ---
+        const db = {
+            'kikuyu': {
+                ui: {
+                    hero: "Tuthome!",
+                    learn: "Gĩthomo (Learn)",
+                    stories: "Ng'ano & Articles",
+                    themeDay: "Mũthenya",
+                    themeNight: "Ũtukũ",
+                    listen: "Thikĩrĩria",
+                    insight: "Kĩrĩra (Insight)",
+                    retry: "Nindigania",
+                    know: "Ninjũĩ",
+                    archive: "Kĩrĩra (Archive)",
+                    readMore: "Thoma Makĩria"
+                },
+                modules: [
+                    { id: 'basics', icon: '🤝', title: 'Greetings (Ngeithi)', desc: 'Respect protocols: Elders vs Peers.', progress: 60 },
+                    { id: 'home', icon: '🔥', title: 'The Home (Mũciĩ)', desc: 'Things found in Nyũmba and Thingira.', progress: 20 },
+                    { id: 'beliefs', icon: '🙏', title: 'Beliefs (Mĩtugo)', desc: 'Thahu, Ngai, and the Mountain.', progress: 0 },
+                    { id: 'governance', icon: '👑', title: 'Governance (Kĩama)', desc: 'Elders, Justice, and Goats.', progress: 0 },
+                    { id: 'time', icon: '☀️', title: 'Time (Mahinda)', desc: 'Seasons, Rains, and Harvests.', progress: 0 }
+                ],
+                stories: [
+                    { 
+                        title: "The Prophecy of Mugo wa Kibiru", 
+                        desc: "A detailed account of the Seer who foresaw the Colonial Era.",
+                        tag: "tag-article",
+                        content: [
+                            { n: "Mugo wa Kibiru aarĩ mũragũri mũnene wa Agĩkũyũ, aatũũraga Naikuru (Thika).", e: "Mugo wa Kibiru was a great Kikuyu seer who lived in Naikuru (near Thika). He was known for his ability to commune with Ngai at the sacred Mugumo tree." },
+                            { n: "Rũcinĩ rũmwe, nĩokire kũrĩ athuri akiuga: 'Nĩnyonete uhoro wa magegania.'", e: "One morning, he came to the elders trembling and said: 'I have seen a vision of great wonder and terror.'" },
+                            { n: "Oigire: 'Gũgũka andũ a ngoi ndune ta ciegũ, na mari na nguo ta cia ciĩmbi.'", e: "He said: 'There will come a strange people with skin red like unripe berries, wearing clothes that flutter like butterflies.'" },
+                            { n: "Oigire: 'Kũrĩ nyoka ya kĩgera ĩkiuma Irio-inĩ, ĩrĩe Gĩkũyũ, na ĩte nda.'", e: "He prophesied: 'An Iron Snake (The Railway) will come from the great water (ocean), winding its way through the land, yet it has no stomach.'" },
+                            { n: "Nyoka ĩyo ĩgaakinya Iria-inĩ rĩa Kisumu, ĩhinge riitho rĩayo.", e: "He said the snake would stretch until it reached the lake in the west (Kisumu), where it would shut its eye (stop)." },
+                            { n: "Ataarire andũ atĩ ciumbe icio ciukĩte itikarũa na matimũ, no ciukĩte na ũũgĩ.", e: "He sternly warned the warriors: 'Do not fight these strangers with spears, for their sticks spit fire. You cannot defeat them with force.'" },
+                            { n: "'Mũtikarũe nao na hinya. Rũai nao na ũũgĩ wao. Mũthome mĩtugo yao.'", e: "'Instead, learn their ways. Fight them with wisdom. Send your children to learn their secrets (education).'" },
+                            { n: "Mũtĩ wa Mũgumo ũrĩa ũkũgwa Thika hĩndĩ ĩyo, ũgĩgwa watho wao nĩ ũgathira.", e: "He prophesied that when the great Mugumo tree in Thika fell, the colonial rule would end (It fell in 1963, just before independence)." }
+                        ],
+                        insight: "Mugo wa Kibiru's prophecy is the cornerstone of Kikuyu colonial history. It validated the tribe's quick adoption of western education (as a weapon) and explained why the Mau Mau uprising happened when it did.",
+                        deepDive: `
+                            <h4>The Seer of Thika</h4>
+                            <p>Mugo wa Kibiru, born in Kariara (Murang'a), is often compared to the biblical prophets. His prophecies were not vague; they were specific warnings about cultural erosion. When he spoke of 'people with clothes like butterflies', he was referring to the colorful prints and coats of the British. The 'Iron Snake' was the Kenya-Uganda Railway.</p>
+                            <p>Crucially, he warned that the 'Red Strangers' could not be defeated by spears (war) but by learning their secrets. This prophecy is why the Kikuyu embraced Western education so aggressively compared to other groups—they saw schools not as submission, but as the weapon Mugo had commanded them to forge.</p>
+                            <p>His connection to the sacred Mugumo tree in Thika is legendary. For decades, the British administration tried to fence off or protect the tree, fearing its symbolism. In 1963, just months before Kenya's independence, the tree was struck by lightning and fell, fulfilling the final part of his prophecy.</p>
+                        `
+                    },
+                    { 
+                        title: "Wangu wa Makeri", 
+                        desc: "The rise and fall of the last female chief.",
+                        tag: "tag-history",
+                        content: [
+                            { n: "Tene, atumia nĩo maatongoragia bũrũri (Matriarchy).", e: "Long ago, in the era known as 'The Era of Women', women ruled the Kikuyu land with an iron fist." },
+                            { n: "Wangu wa Makeri aarĩ mũthamaki wa hinya, no aarĩ mwananguku.", e: "Wangu wa Makeri was the most powerful chief of this time. She was strong, but she became cruel and proud." },
+                            { n: "Aakinyagĩra arũme ta itĩ cia gũikarĩra rĩrĩa anyota.", e: "Her tyranny grew so great that she used men as furniture—sitting on their backs during meetings." },
+                            { n: "Athuri nĩ maabangire njama ya kũmũgũithia.", e: "The men, tired of humiliation, held a secret council (Ndundu) to plot her downfall." },
+                            { n: "Maathire makiuga: 'Tuothe tũkĩĩhe ihu rĩa mahu rũcinĩ rũmwe.'", e: "Their plan was cunning: they decided to impregnate all the ruling women at the same time, so they would be physically weak to fight." },
+                            { n: "Thutha ũcio, makĩgwelera Wangu kũina rwĩmbo rwa Kikesi.", e: "Then, they invited Wangu to a great dance called Kikesi, knowing she loved to show off." },
+                            { n: "Wangu nĩathire kũinĩra arũme, akĩnyarara watho wa ũthamaki.", e: "Driven by vanity, Wangu joined the dance. As the rhythm got faster, she danced with wild abandon." },
+                            { n: "Nĩ onanirie ũtheri wake, ũthamaki ũkĩthira.", e: "In the heat of the dance, her clothes fell loose, exposing her nakedness. The men jeered, declaring her unfit to rule. Thus, the era of female rule ended." }
+                        ],
+                        insight: "This story explains the anthropological shift from Matriarchy to Patriarchy in Kikuyu society. It serves as a warning against vanity and the violation of cultural taboos by leaders.",
+                        deepDive: `
+                            <h4>The Era of Women</h4>
+                            <p>The era of Wangu wa Makeri represents a fascinating period in Agikuyu oral history known as the 'Matriarchy' or the rule of women. Anthropologists debate whether this was a literal historical period or a myth used to justify the current patriarchal order.</p>
+                            <p>Wangu was a 'Chief' (Muthamaki) in Weithaga, Murang'a. Her downfall came through the Kikesi dance—a dance of seduction. The men's conspiracy involved a simultaneous revolt, suggesting a highly organized political coup.</p>
+                            <p>When she danced naked, she broke the taboo of 'thoni' (shame/modesty), which delegitimized her authority instantly. The story serves a dual purpose: it explains the current social order while simultaneously warning male leaders that tyranny will inevitably lead to rebellion.</p>
+                        `
+                    },
+                    { 
+                        title: "Wanjiru wa Riberu", 
+                        desc: "The song of the rain sacrifice.",
+                        tag: "tag-myth",
+                        content: [
+                            { n: "Yura rĩarĩ inene mũno, ng'ombe igĩkua.", e: "A terrible drought struck the land. The rivers dried up, the crops failed, and the cattle began to die." },
+                            { n: "Mũragũri akiuga atĩ Wanjiru no mũhaka a rutwo igongona.", e: "The elders consulted a Seer. He cast his gourds and said: 'Only the most beautiful maiden, Wanjiru, can bring rain.'" },
+                            { n: "Andũ nĩmaathire kũgũrũ-inĩ kwa kĩanda, makĩrũgamia Wanjiru gatagatĩ.", e: "The community gathered at the dry riverbed. They placed Wanjiru in the center as they began to sing." },
+                            { n: "Wanjiru agĩthika thĩinĩ, akiina: 'Mvura ura, ura...'", e: "Slowly, the earth began to swallow her. She sang: 'Rain fall, fall... Wanjiru is lost to her people.'" },
+                            { n: "Agĩkinya njohero, mbura ĩkiura na hinya.", e: "When she sank to her knees, clouds gathered. When she sank to her waist, thunder roared." },
+                            { n: "Rĩrĩa aabutire kĩongo, mbura ya matuĩka ĩkiura.", e: "The moment the earth covered her head, a deluge of rain fell, saving the tribe." },
+                            { n: "No mwanake ũmwe ũrĩa wamwendete nĩamũrũmĩrĩire.", e: "But her lover refused to accept her death. He took his spear and followed her into the underworld." },
+                            { n: "Nĩamũokorire kuuma kũu thĩ, makĩinũka na ng'ombe nyingĩ.", e: "He fought the spirits of the underworld, rescued Wanjiru, and they returned with many cattle." }
+                        ],
+                        insight: "This myth teaches that while individual sacrifice is necessary for the community, true love and bravery can conquer even death.",
+                        deepDive: `
+                            <h4>Sacrifice and Resurrection</h4>
+                            <p>The myth of Wanjiru is central to the Agikuyu understanding of sacrifice (igongona). Unlike other sacrifices involving animals, this involved a human, indicating the severity of the drought. The phrase 'Wanjiru niatia' (Wanjiru is lost) became a proverb for irrevocable loss.</p>
+                            <p>However, the second part of the myth—her rescue by the warrior—is often omitted. This resurrection motif suggests that while the community demands sacrifice, the individual spirit (and love) can traverse the boundary of death. It is a story of balance between communal duty and individual passion, mirroring the Greek myth of Orpheus and Eurydice, but with a triumphant ending.</p>
+                        `
+                    }
+                ],
+                cards: {
+                    'basics': [
+                        { w: "Wĩ Mwega?", p: "We Mwe-ga", m: "Are you well?", c: "Questions your 'wholeness'. Response: 'Ndi mwega'." },
+                        { w: "Nĩ Ngatho", p: "Ne Ga-tho", m: "Thank you", c: "Means 'I value this'." },
+                        { w: "Shikamo", p: "Shi-ka-mo", m: "Respect (to elders)", c: "You touch the feet/wait for blessing. Common in Swahili influence." }
+                    ],
+                    'home': [
+                        { w: "Nyũmba", p: "Nyu-mba", m: "Woman's House", c: "Central hut for cooking/children." },
+                        { w: "Thingira", p: "Thing-i-ra", m: "Man's Hut", c: "Hut for the father and serious discussions." },
+                        { w: "Ikũmbĩ", p: "E-koom-be", m: "Granary", c: "Where the harvest was stored. A sign of wealth." },
+                        { w: "Rĩiri", p: "Re-re", m: "Open Space", c: "The courtyard between huts." }
+                    ],
+                    'beliefs': [
+                        { w: "Thahu", p: "Tha-hu", m: "Taboo", c: "Spiritual uncleanness requiring cleansing." },
+                        { w: "Kirinyaga", p: "Ke-ri-nya-ga", m: "Mt. Kenya", c: "Seat of God (Ngai)." },
+                        { w: "Ngoma", p: "Ngo-ma", m: "Spirits/Ancestors", c: "The 'living dead' who watch over the family." },
+                        { w: "Mũgumo", p: "Mo-gu-mo", m: "Fig Tree", c: "Sacred cathedral where God was worshipped." }
+                    ],
+                    'governance': [
+                        { w: "Kĩama", p: "Ke-a-ma", m: "Council", c: "Governing body of elders." },
+                        { w: "Mburi", p: "Mbu-ri", m: "Goat", c: "Currency of justice and dowry." },
+                        { w: "Mũthĩgi", p: "Mo-the-ge", m: "Staff", c: "The staff of authority held by a speaker." },
+                        { w: "Rika", p: "Re-ka", m: "Age Set", c: "Your generation. Your brothers in war and governance." }
+                    ],
+                    'time': [
+                        { w: "Rũgathĩ", p: "Ro-ga-the", m: "String/Time", c: "Time was measured by events." },
+                        { w: "Njahi", p: "Nja-he", m: "Long Rains", c: "Season of the Black Bean (April-May)." },
+                        { w: "Mwere", p: "Mwe-re", m: "Short Rains", c: "Season of the Millet (Oct-Nov)." }
+                    ]
+                }
+            },
+            'luo': {
+                ui: {
+                    hero: "Wasom!",
+                    learn: "Puonjruok (Learn)",
+                    stories: "Sigendni (Stories)",
+                    themeDay: "Oinyango",
+                    themeNight: "Otieno",
+                    listen: "Winj",
+                    insight: "Puonj (Insight)",
+                    retry: "Paria",
+                    know: "Ang'eyo",
+                    archive: "Sigendni (Archive)",
+                    readMore: "Som Mokuar"
+                },
+                modules: [
+                    { id: 'basics', icon: '👋', title: 'Greetings (Mos)', desc: 'Lakeside greetings.', progress: 15 },
+                    { id: 'fish', icon: '🐟', title: 'The Lake (Nam)', desc: 'Fishing terms.', progress: 0 }
+                ],
+                stories: [
+                    {
+                        title: "The Exodus of Ramogi",
+                        desc: "The detailed history of the Great Migration from the Nile.",
+                        tag: "tag-article",
+                        content: [
+                            { n: "Jaluo ne oa Misri (Egypt) machon, e tieng'a mar Sudan.", e: "The Luo people originated from the Nile Valley in Sudan/Egypt centuries ago." },
+                            { n: "Ramogi Ajwang' ne en jatelo maduong', kendo wuon oganda.", e: "Ramogi Ajwang' was the patriarchal leader who united the clans for the journey." },
+                            { n: "Ne giwuotho kuom higni mang'eny, ka giluwo aora Nile.", e: "They followed the River Nile southwards for generations, looking for fertile land." },
+                            { n: "Gikone, ne gibiro Sudhe (Sudd swamps) na Pubungu.", e: "They settled briefly in the Sudd swamps and Pubungu (Uganda), where some groups split off (Acholi, Alur)." },
+                            { n: "Ramogi ne otelonegi nyaka Nam Lolwe (Lake Victoria).", e: "Ramogi led the core group until they saw the great water, Lake Victoria." },
+                            { n: "Ne gigero dala maduong' e Got Ramogi.", e: "They established their first capital at Ramogi Hill in Yimbo." },
+                            { n: "Kanyo e kama Jaluo ne ochako dakie e Kenya.", e: "From there, they spread across Nyanza, displacing earlier inhabitants and establishing the Luo nation." }
+                        ],
+                        insight: "The migration story defines the Luo identity as 'River-Lake Nilotes'. It connects them to the broader history of the Nile Valley civilizations.",
+                        deepDive: `
+                            <h4>From the Nile to the Lake</h4>
+                            <p>The migration of the Luo is one of the most well-documented in East African oral history. Ramogi Ajwang is the father figure of the Kenyan Luo, but he was part of a larger Nilotic expansion known as the Lwo migration which started in Bahr el Ghazal (South Sudan) around 1000 AD.</p>
+                            <p>They moved to Pubungu (Uganda), where a dispute over a spear and a bead led to the separation of the groups (Acholi, Alur, Japadhola). Ramogi led the group that pushed furthest south, entering Kenya via Yimbo/Siaya around 1500 AD.</p>
+                            <p>'Got Ramogi' (Ramogi Hill) is therefore treated as a sacred shrine, the Plymouth Rock of the Luo people. It represents the successful end of a centuries-long exodus.</p>
+                        `
+                    },
+                    { 
+                        title: "Luanda Magere", 
+                        desc: "The full tragedy of the Stone Warrior.",
+                        tag: "tag-myth",
+                        content: [
+                            { n: "Luanda Magere ne en ng'at ma ratego, kendo delne ne en kit.", e: "Luanda Magere was a giant of a man. His skin was stone; spears broke upon hitting him." },
+                            { n: "Jolang'o (Nandi) ne gimako wang'e, nikech ne onegogi e lweny.", e: "The Nandi warriors suffered great losses against him and sought a way to defeat him." },
+                            { n: "Ne gimiyo Luanda dhako ma Nandi, mondo opim.", e: "They offered him a beautiful Nandi princess as a peace offering, but she was a spy." },
+                            { n: "Luanda ne otuo, mi dhako ofwenyo siri mare.", e: "One day, Luanda fell ill. He asked his new wife to cut his shadow to bleed him (treatment)." },
+                            { n: "Dhako ne oneno rembo ka wuok e tipo.", e: "She saw that when she cut his shadow, he bled. She knew his secret: his life was in his shadow." },
+                            { n: "Ka ne ogwel e lweny, ne ochuoye e tipo.", e: "She told her people. In the next battle, a Nandi warrior speared Luanda's shadow." },
+                            { n: "Luanda ne olwar piny, mi olokore lwanda.", e: "Luanda fell and turned into a massive rock, which still stands in Kano today." }
+                        ],
+                        insight: "Luanda Magere is the Luo Samson. His story teaches that even the strongest have a vulnerability, and it warns against revealing secrets to outsiders.",
+                        deepDive: `
+                            <h4>The Rock of Kano</h4>
+                            <p>Luanda Magere was not just a warrior; he was a cultural phenomenon in the Kano Plains. The constant raids between the Nandi and the Luo defined this era. Luanda's invincibility is often attributed to his spirit being tied to a shadow or a rock, a common motif in African mythology (external soul).</p>
+                            <p>His betrayal by a Nandi wife mirrors the biblical Samson and Delilah. The site where he died, marked by a stone, is still visited today. It is said that hunters sharpen their spears on the rock for good luck, and the rock changes color when rain is coming.</p>
+                        `
+                    }
+                ],
+                cards: {
+                    'basics': [
+                        { w: "Oyaore", p: "Oy-a-or-e", m: "Good Morning", c: "It has dawned." },
+                        { w: "Amos", p: "A-mos", m: "Hello", c: "Peace (Mos)." }
+                    ],
+                    'fish': [ { w: "Rech", p: "Rech", m: "Fish", c: "Staple of life." } ]
+                }
+            },
+            'kiswahili': {
+                ui: {
+                    hero: "Tusome!",
+                    learn: "Masomo (Learn)",
+                    stories: "Hadithi (Stories)",
+                    themeDay: "Mchana",
+                    themeNight: "Usiku",
+                    listen: "Sikiliza",
+                    insight: "Hekima (Insight)",
+                    retry: "Rudia",
+                    know: "Najua",
+                    archive: "Maktaba (Archive)",
+                    readMore: "Soma Zaidi"
+                },
+                modules: [
+                    { id: 'basics', icon: '🤝', title: 'Greetings (Salamu)', desc: 'Shikamoo and the art of respect.', progress: 0 },
+                    { id: 'time', icon: '⏰', title: 'Swahili Time (Saa)', desc: 'Why 7am is the 1st hour (Saa Moja).', progress: 0 },
+                    { id: 'proverbs', icon: '🦉', title: 'Proverbs (Methali)', desc: 'Wisdom of the ancestors.', progress: 0 }
+                ],
+                stories: [
+                    {
+                        title: "The Wisdom of Mwana Kupona",
+                        desc: "Advice to a daughter (Utenzi) from 1858.",
+                        tag: "tag-article",
+                        content: [
+                            { n: "Mwana Kupona binti Msham alikuwa mshairi wa Siu.", e: "Mwana Kupona was a noble poet from Siu (Lamu archipelago)." },
+                            { n: "Aliugua sana, na akaandika shairi kwa binti yake.", e: "Knowing she was dying, she wrote a long poem (Utenzi) as a legacy for her daughter." },
+                            { n: "Alisema: 'Nena nao kwa adabu, nawe utapata heshima.'", e: "She advised on social conduct: 'Speak to people with manners, and you will gain respect.'" },
+                            { n: "Alisisitiza umuhimu wa kumtii mume na Mungu.", e: "She emphasized the dual duty of a woman: obeying her husband and her God." },
+                            { n: "Utenzi huu unaonyesha maisha ya wanawake wa Lamu.", e: "This poem gives us a window into the private lives and values of Swahili women in the 19th century." },
+                            { n: "Hata leo, mashairi yake yanafunzwa shuleni.", e: "To this day, her verses are taught in schools as the pinnacle of Swahili classical poetry." }
+                        ],
+                        insight: "Written in 1858, this poem gives a rare glimpse into the life and expectations of Swahili women in the 19th century. It emphasizes religion, duty, and social etiquette.",
+                        deepDive: `
+                            <h4>The Voice of the Swahili Matriarch</h4>
+                            <p>Written in 1858, 'Utenzi wa Mwana Kupona' is unique because it is one of the few classical Swahili texts written by a woman. Mwana Kupona was the wife of Bwana Mataka, the ruler of Siu, who had fought battles against the Sultan of Zanzibar.</p>
+                            <p>Her poem was written two years after her husband's death, while she was ill. It consists of 102 stanzas. While on the surface it teaches submission to a husband, modern scholars analyze it as a subversive text teaching women how to wield soft power and manage the household (and by extension, society) through diplomacy and religious piety.</p>
+                        `
+                    },
+                    {
+                        title: "Liongo Fumo",
+                        desc: "The invincible poet-warrior of the Coast.",
+                        tag: "tag-myth", 
+                        content: [
+                            { n: "Liongo Fumo alikuwa shujaa wa Pate.", e: "Liongo Fumo was a giant hero of Pate island, feared by the Sultan." },
+                            { n: "Siri yake ilikuwa sindano ya shaba penye kitovu.", e: "He was invincible to iron weapons. His only weakness was a copper needle in his navel." },
+                            { n: "Alipofungwa gerezani, aliimba shairi la fumbo.", e: "The Sultan imprisoned him. Liongo sang a riddle-poem to his mother outside the cell." },
+                            { n: "Mama yake alimtumia tupa ndani ya mkate.", e: "Understanding the riddle, his mother baked a file inside a loaf of bread." },
+                            { n: "Liongo alikata minyororo na kutoroka.", e: "Liongo cut his chains, broke the walls, and escaped, terrifying the guards." },
+                            { n: "Hatimaye, adui zake walimtumia mwanawe kumuua.", e: "Tragically, his enemies bribed his own son to stab him with a copper needle while he slept." }
+                        ],
+                        insight: "Liongo Fumo is a legendary figure in Swahili literature. He represents the ideal man: a warrior, a poet, and a leader. His poems are still recited today.",
+                        deepDive: `
+                            <h4>The Poet Prince</h4>
+                            <p>The Fumo Liyongo epic dates back to between the 9th and 13th centuries, making it one of the oldest oral traditions on the coast. Liyongo was likely a real historical prince of Shagga (near Lamu).</p>
+                            <p>The myth combines elements of trickster tales (escaping prison) with high tragedy (betrayal by a son). The 'copper needle' weakness implies a magical protection against iron, common in Bantu mythology where iron-working was associated with specific spirits. His poems, sung in the 'Gungu' dance, are still performed in Lamu weddings today.</p>
+                        `
+                    }
+                ],
+                cards: {
+                    'basics': [
+                        { w: "Shikamoo", p: "Shi-ka-mo", m: "I hold your feet", c: "Respectful greeting to elders. Response: 'Marahaba'." },
+                        { w: "Hujambo", p: "Hu-jam-bo", m: "Do you have issues?", c: "General greeting. Response: 'Sijambo' (I have no issues)." }
+                    ],
+                    'time': [
+                        { w: "Saa Moja", p: "Sa-a Mo-ja", m: "7:00 AM", c: "The day starts at sunrise (1st hour), not midnight." },
+                        { w: "Alfajiri", p: "Al-fa-ji-ri", m: "Dawn", c: "The time of early morning prayer." }
+                    ],
+                    'proverbs': [
+                         { w: "Haraka Haraka", p: "Ha-ra-ka", m: "Hurry Hurry", c: "Hurry hurry has no blessing (haina baraka)." },
+                         { w: "Pole Pole", p: "Po-le Po-le", m: "Slowly", c: "Slowly is the way (ndio mwendo)." }
+                    ]
+                }
+            }
+        };
+
+        // --- STATE & INIT ---
+        let currentLang = 'kikuyu';
+        let currentView = 'learn';
+        let currentCards = [];
+        let cardIndex = 0;
+        
+        // Initial Render
+        render();
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            updateThemeButtonText();
+        }
+
+        function updateThemeButtonText() {
+            const isLight = document.body.classList.contains('light-mode');
+            const ui = db[currentLang].ui;
+            document.getElementById('themeText').innerText = isLight ? ui.themeNight : ui.themeDay;
+            document.getElementById('themeEmoji').innerText = isLight ? "☾" : "☀";
+        }
+
+        function switchLanguage(lang, el) {
+            if(el.classList.contains('locked')) return;
+            document.querySelectorAll('.lang-tab').forEach(e => e.classList.remove('active'));
+            el.classList.add('active');
+            currentLang = lang;
+            updateInterfaceLanguage();
+            render();
+        }
+
+        function updateInterfaceLanguage() {
+            const ui = db[currentLang].ui;
+            document.getElementById('heroTitle').innerText = ui.hero;
+            document.getElementById('pill-learn').innerText = ui.learn;
+            document.getElementById('pill-stories').innerText = ui.stories;
+            document.getElementById('btnListen').innerText = ui.listen;
+            document.getElementById('lblInsight').innerText = ui.insight;
+            document.getElementById('btnRetry').innerText = ui.retry;
+            document.getElementById('btnKnow').innerText = ui.know;
+            document.getElementById('lblArchive').innerText = ui.archive;
+            updateThemeButtonText();
+        }
+
+        function switchView(view) {
+            currentView = view;
+            document.getElementById('pill-learn').classList.toggle('active', view === 'learn');
+            document.getElementById('pill-stories').classList.toggle('active', view === 'stories');
+            render();
+        }
+
+        function render() {
+            const container = document.getElementById('mainContent');
+            container.innerHTML = '';
+            const data = db[currentLang];
+
+            if(currentView === 'learn') {
+                const grid = document.createElement('div');
+                grid.className = 'modules-grid';
+                data.modules.forEach(m => {
+                    grid.innerHTML += `
+                        <div class="module-card" onclick="openModule('${m.id}', '${m.title}')">
+                            <span class="module-icon">${m.icon}</span>
+                            <span class="module-title">${m.title}</span>
+                            <span class="module-desc">${m.desc}</span>
+                            <div class="progress-track"><div class="progress-fill" style="width:${m.progress}%"></div></div>
+                        </div>`;
+                });
+                container.appendChild(grid);
+            } else {
+                const list = document.createElement('div');
+                list.className = 'stories-list';
+                data.stories.forEach((s, idx) => {
+                    list.innerHTML += `
+                        <div class="story-card" onclick="openStory(${idx})">
+                            <div class="story-banner"></div>
+                            <div class="story-content-prev">
+                                <span class="tag ${s.tag}">${s.tag.replace('tag-','')}</span>
+                                <div class="story-title">${s.title}</div>
+                                <div class="story-desc">${s.desc}</div>
+                            </div>
+                        </div>`;
+                });
+                container.appendChild(list);
+            }
+        }
+
+        // --- FLASHCARDS ---
+        function openModule(id, title) {
+            currentCards = db[currentLang].cards[id];
+            if(!currentCards) return alert("Module coming soon!");
+            cardIndex = 0;
+            document.getElementById('topicLabel').innerText = title.toUpperCase();
+            loadCard();
+            document.getElementById('learningOverlay').style.display = 'flex';
+        }
+
+        function loadCard() {
+            const c = currentCards[cardIndex];
+            document.getElementById('cardWord').innerText = c.w;
+            document.getElementById('cardPhon').innerText = c.p;
+            document.getElementById('cardMean').innerText = c.m;
+            document.getElementById('cardContext').innerText = c.c;
+            document.getElementById('gameCard').classList.remove('flipped');
+        }
+
+        function flipCard() {
+            document.getElementById('gameCard').classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            cardIndex = (cardIndex + 1) % currentCards.length;
+            const c = document.getElementById('gameCard');
+            c.style.opacity = '0';
+            setTimeout(() => { loadCard(); c.style.opacity = '1'; }, 300);
+        }
+
+        // --- BANTU VOICE ENGINE (TTS HACK) ---
+        function speakCurrentWord() {
+            const text = currentCards[cardIndex].w;
+            const utter = new SpeechSynthesisUtterance(text);
+            const voices = window.speechSynthesis.getVoices();
+            
+            // Try to find Swahili, then Spanish, then Italian (Best vowel matches for Kikuyu)
+            let voice = voices.find(v => v.lang.includes('sw')); 
+            if(!voice) voice = voices.find(v => v.lang.includes('es'));
+            if(!voice) voice = voices.find(v => v.lang.includes('it'));
+            
+            if(voice) utter.voice = voice;
+            utter.rate = 0.85; // Slightly slower for clarity
+            utter.pitch = 0.9; // Slightly deeper
+            
+            window.speechSynthesis.speak(utter);
+        }
+
+        // --- READER ---
+        function openStory(idx) {
+            const s = db[currentLang].stories[idx];
+            const ui = db[currentLang].ui;
+            
+            let html = `<div class="story-header">${s.title}</div>`;
+            s.content.forEach(row => {
+                html += `<div class="native-text">${row.n}</div>
+                         <div class="english-text">${row.e}</div>`;
+            });
+            
+            if(s.insight) {
+                html += `<div class="cultural-footnote">
+                            <div class="footnote-title">${ui.insight}</div>
+                            ${s.insight}
+                         </div>`;
+            }
+
+            // ADDING DEEP DIVE BUTTON AND SECTION
+            if(s.deepDive) {
+                html += `
+                    <button class="deep-dive-btn" onclick="toggleDeepDive()">${ui.readMore} (Deep Dive)</button>
+                    <div id="deepDiveContent" class="deep-dive-content">
+                        ${s.deepDive}
+                    </div>
+                `;
+            }
+
+            document.getElementById('readerText').innerHTML = html;
+            document.getElementById('readerOverlay').style.display = 'flex';
+        }
+
+        function toggleDeepDive() {
+            const content = document.getElementById('deepDiveContent');
+            if(content.style.display === 'block') {
+                content.style.display = 'none';
+            } else {
+                content.style.display = 'block';
+                content.scrollIntoView({behavior: "smooth"});
+            }
+        }
+
+        function closeOverlay(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+    </script>
+</body>
+</html>
